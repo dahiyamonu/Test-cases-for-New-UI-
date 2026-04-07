@@ -1,40 +1,30 @@
 import { test, expect } from '@playwright/test';
 
+
+test.beforeEach(async ({ page }) => {
+  await page.goto('https://new.cloud.netstream.net.in/auth/login');
+  await page.getByPlaceholder(/email/i).fill('mdahiya9728+1@gmail.com');
+  await page.getByPlaceholder(/password/i).fill('Airpro#123');
+  const loginBtn = page.getByRole('button', {name: /log in/i});
+  await expect(loginBtn).toBeEnabled();
+  await Promise.all([page.waitForNavigation({ timeout: 15000 }),loginBtn.click(),]);
+  await expect(page).toHaveURL('https://new.cloud.netstream.net.in/pages/dashboard', {timeout: 15000});
+});
+
 test('Device Delete - valid flow', async ({ page }) => {
-  // Navigate to Access Point
-  await page.goto('/device/access-point');
-
-  // Select device
-  await page.click('css=[data-testid="device-checkbox"]'); // adjust selector
-
-  // Click Bulk Action
+  await page.goto('https://new.cloud.netstream.net.in/pages/ap');
+  await page.locator('input[type="checkbox"]').nth(1).click();
   await page.click('text=Bulk Action');
-
-  // Choose Delete Selected
   await page.click('text=Delete Selected');
-
-  // Confirm deletion
-  await page.click('text=Confirm');
-
-  // Assert success
+  await page.click('text=YES, DELETE IT');
   await expect(page.locator('.success-message')).toHaveText('Device deleted successfully');
-  await expect(page.locator('.device-list')).not.toContainText('TestDevice01');
+  await expect(page.locator('.device-list')).not.toContainText('SN12131231');
 });
 test('Device Delete - cancel flow', async ({ page }) => {
-  await page.goto('/device/access-point');
-
-  // Select device
-  await page.click('css=[data-testid="device-checkbox"]');
-
-  // Click Bulk Action
+  await page.goto('https://new.cloud.netstream.net.in/pages/ap');
+  await page.locator('input[type="checkbox"]').nth(1).click();
   await page.click('text=Bulk Action');
-
-  // Choose Delete Selected
   await page.click('text=Delete Selected');
-
-  // Cancel deletion
-  await page.click('text=Cancel');
-
-  // Assert device still exists
-  await expect(page.locator('.device-list')).toContainText('TestDevice01');
+  await page.click('text=KEEP IT');
+  await expect(page.locator('.device-list')).toContainText('Sn12122121');
 });
